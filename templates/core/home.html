@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Share Knowledge. Exchange Books.{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6 hero-enter">
+        <span class="badge rounded-pill text-bg-light mb-3 px-3 py-2"><i class="bi bi-stars me-1"></i>Peer-to-peer academic exchange</span>
+        <h1><span class="line">Share Knowledge.</span><span class="line">Exchange Books.</span><span class="line">Grow Together.</span></h1>
+        <p class="lead mt-3">List the textbooks, manuals and exam guides you've finished with, and borrow the ones you need from fellow residents. One shared shelf for the whole housing complex.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{% url 'books:catalog' %}" class="btn btn-grad btn-lg"><i class="bi bi-search me-2"></i>Browse Books</a>
+          <a href="{% url 'books:add' %}" class="btn btn-ghost-light btn-lg"><i class="bi bi-plus-circle me-2"></i>List Your Book</a>
+        </div>
+      </div>
+      <div class="col-lg-6" aria-hidden="true">
+        <div class="hero-art">
+          <div class="fbook b1">Machine Learning</div>
+          <div class="fbook b2">Algorithms &amp; Data Structures</div>
+          <div class="fbook b3">Statistics</div>
+          <div class="fbook b4">Exam Guide</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,60 C360,0 1080,0 1440,60 L1440,60 L0,60 Z" fill="#f5f7ff"/></svg>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 reveal">
+      <div><h2 class="section-title mb-1">Featured academic books</h2><p class="section-sub mb-0">Available now and most requested by your neighbours.</p></div>
+      <a href="{% url 'books:catalog' %}" class="btn btn-soft">See the full catalog</a>
+    </div>
+    {% if featured %}
+    <div class="row g-4">{% for book in featured %}<div class="col-sm-6 col-lg-3 reveal">{% include "partials/_book_card.html" %}</div>{% endfor %}</div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-journal-x"></i><h3 class="h5 mt-3">No available books yet</h3><p class="text-muted">Be the first to share a book with the community.</p><a href="{% url 'books:add' %}" class="btn btn-grad">List a book</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="mb-4 reveal"><h2 class="section-title mb-1">Recently added</h2><p class="section-sub mb-0">Fresh on the shelf this week.</p></div>
+    {% if recent %}
+    <div class="row g-4">{% for book in recent %}<div class="col-sm-6 col-lg-4 reveal">{% include "partials/_book_card.html" %}</div>{% endfor %}</div>
+    {% else %}<p class="text-muted">Nothing has been listed yet.</p>{% endif %}
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="mb-4 reveal"><h2 class="section-title mb-1">Browse by category</h2></div>
+    <div class="row g-3">
+      {% for cat in categories %}
+      <div class="col-sm-6 col-lg-4 reveal"><a class="cat-tile" href="{% url 'books:catalog' %}?category={{ cat.slug }}"><span class="cat-icon"><i class="bi {{ cat.icon }}"></i></span><span><strong>{{ cat.name }}</strong><small>{{ cat.book_count }} book{{ cat.book_count|pluralize }}</small></span></a></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:#fff">
+  <div class="container">
+    <div class="text-center mb-5 reveal"><h2 class="section-title">How the exchange works</h2><p class="section-sub mx-auto">Four simple steps from a full bookshelf to a shared one.</p></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3 reveal"><div class="step"><div class="step-icon"><i class="bi bi-person-plus"></i></div><h3 class="h5">Create an account</h3><p class="text-muted mb-0">Sign up in a minute and add your avatar.</p><i class="bi bi-chevron-right step-line"></i></div></div>
+      <div class="col-md-6 col-lg-3 reveal"><div class="step"><div class="step-icon"><i class="bi bi-journal-plus"></i></div><h3 class="h5">List your books</h3><p class="text-muted mb-0">Add the title, ISBN, edition and copies you can share.</p><i class="bi bi-chevron-right step-line"></i></div></div>
+      <div class="col-md-6 col-lg-3 reveal"><div class="step"><div class="step-icon"><i class="bi bi-chat-dots"></i></div><h3 class="h5">Send a request</h3><p class="text-muted mb-0">Ask to borrow, swap or simply enquire.</p><i class="bi bi-chevron-right step-line"></i></div></div>
+      <div class="col-md-6 col-lg-3 reveal"><div class="step"><div class="step-icon"><i class="bi bi-arrow-left-right"></i></div><h3 class="h5">Meet and exchange</h3><p class="text-muted mb-0">Owners approve, hand over the book and update its status.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section stats">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-lg-3 reveal"><div class="stat-num" data-count="{{ stats.books }}">{{ stats.books }}</div><div class="stat-label">Books listed</div></div>
+      <div class="col-6 col-lg-3 reveal"><div class="stat-num" data-count="{{ stats.available }}">{{ stats.available }}</div><div class="stat-label">Available now</div></div>
+      <div class="col-6 col-lg-3 reveal"><div class="stat-num" data-count="{{ stats.members }}">{{ stats.members }}</div><div class="stat-label">Community members</div></div>
+      <div class="col-6 col-lg-3 reveal"><div class="stat-num" data-count="{{ stats.exchanges }}">{{ stats.exchanges }}</div><div class="stat-label">Requests approved</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5 reveal"><h2 class="section-title">Why share academic resources?</h2><p class="section-sub">Books are expensive and most of them sit idle once the semester ends. Sharing puts them back to work.</p></div>
+      <div class="col-lg-7">
+        <div class="row g-4">
+          <div class="col-md-6 reveal"><div class="benefit"><i class="bi bi-piggy-bank"></i><div><h3 class="h6 mb-1">Save money</h3><p class="text-muted small mb-0">Borrow instead of buying a book you need for one term.</p></div></div></div>
+          <div class="col-md-6 reveal"><div class="benefit"><i class="bi bi-recycle"></i><div><h3 class="h6 mb-1">Reduce waste</h3><p class="text-muted small mb-0">Every shared copy is one fewer printed and discarded.</p></div></div></div>
+          <div class="col-md-6 reveal"><div class="benefit"><i class="bi bi-people"></i><div><h3 class="h6 mb-1">Build community</h3><p class="text-muted small mb-0">Meet neighbours studying the same subjects.</p></div></div></div>
+          <div class="col-md-6 reveal"><div class="benefit"><i class="bi bi-lightning-charge"></i><div><h3 class="h6 mb-1">Find it fast</h3><p class="text-muted small mb-0">Search by title, author or ISBN and see live availability.</p></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container"><div class="cta-band text-center reveal">
+    <h2 class="section-title">Got a book gathering dust?</h2>
+    <p class="mb-4 mx-auto" style="max-width:34rem;opacity:.9">List it in under a minute and let another resident put it to use.</p>
+    {% if user.is_authenticated %}<a href="{% url 'books:add' %}" class="btn btn-light btn-lg">List your book</a>
+    {% else %}<a href="{% url 'accounts:signup' %}" class="btn btn-light btn-lg">Create a free account</a>{% endif %}
+  </div></div>
+</section>
+{% endblock %}

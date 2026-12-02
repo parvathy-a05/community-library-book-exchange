@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="text-center mb-4"><span class="brand-mark mx-auto mb-2" style="width:52px;height:52px"><i class="bi bi-person-plus fs-4"></i></span><h1 class="h3 mb-1">Create your account</h1><p class="text-muted mb-0">Join the community and start sharing books.</p></div>
+    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% include "partials/_field.html" with field=form.full_name %}
+      <div class="row"><div class="col-md-6">{% include "partials/_field.html" with field=form.username %}</div><div class="col-md-6">{% include "partials/_field.html" with field=form.email %}</div></div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.avatar.id_for_label }}">Profile avatar</label>
+        <div class="d-flex align-items-center gap-3"><img id="{{ form.avatar.id_for_label }}_preview" class="avatar-preview d-none" alt="Avatar preview"><div class="flex-grow-1">{{ form.avatar }}</div></div>
+        {% for error in form.avatar.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        <div class="form-text">{{ form.avatar.help_text }}</div>
+      </div>
+      <div class="row"><div class="col-md-6">{% include "partials/_field.html" with field=form.password1 %}</div><div class="col-md-6">{% include "partials/_field.html" with field=form.password2 %}</div></div>
+      <button type="submit" class="btn btn-grad w-100 mt-2">Create account</button>
+    </form>
+    <p class="text-center mt-3 mb-0 text-muted">Already a member? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

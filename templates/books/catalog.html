@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Browse books{% endblock %}
+{% block content %}
+<header class="page-head pb-5"><div class="container"><h1>Book catalog</h1><p>{{ total_found }} book{{ total_found|pluralize }} {% if has_filters %}match your search{% else %}shared by the community{% endif %}.</p></div></header>
+<section class="section pt-0"><div class="container">
+  <form method="get" class="filter-bar row g-2 align-items-center mb-5">
+    <div class="col-lg-5"><div class="input-group"><span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span><input type="search" name="q" value="{{ query }}" class="form-control border-start-0" placeholder="Search by title, author or ISBN" aria-label="Search"></div></div>
+    <div class="col-6 col-lg-2"><select name="status" class="form-select" aria-label="Availability"><option value="">Any availability</option>{% for value, label in status_choices %}<option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-lg-3"><select name="category" class="form-select" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == selected_category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2 d-flex gap-2"><button class="btn btn-grad flex-grow-1" type="submit">Search</button>{% if has_filters %}<a href="{% url 'books:catalog' %}" class="btn btn-soft" title="Clear search and filters">Clear</a>{% endif %}</div>
+  </form>
+
+  {% if page_obj.object_list %}
+  <div class="row g-4">{% for book in page_obj %}<div class="col-sm-6 col-lg-4 reveal">{% include "partials/_book_card.html" %}</div>{% endfor %}</div>
+  {% include "partials/_pagination.html" %}
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-journal-x"></i>
+    {% if has_filters %}<h2 class="h5 mt-3">No books match your search</h2><p class="text-muted">Try a different keyword or clear the filters.</p><a href="{% url 'books:catalog' %}" class="btn btn-grad">Clear search and filters</a>
+    {% else %}<h2 class="h5 mt-3">The catalog is empty</h2><p class="text-muted">Nobody has listed a book yet. Be the first!</p><a href="{% url 'books:add' %}" class="btn btn-grad">List a book</a>{% endif %}
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}

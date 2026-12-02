@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ owner.get_full_name|default:owner.username }}{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container"><h1>{% if is_own %}My profile{% else %}Member profile{% endif %}</h1><p>{{ listing_count }} book{{ listing_count|pluralize }} listed</p></div></header>
+<section class="section pt-4"><div class="container"><div class="row g-4">
+  <div class="col-lg-4"><div class="panel text-center">
+    {% include "partials/_avatar.html" with u=owner cls="avatar-lg" %}
+    <h2 class="h4 mt-3 mb-0">{{ owner.get_full_name|default:owner.username }}</h2>
+    <div class="text-muted">@{{ owner.username }}</div>
+    {% if owner.profile.department %}<p class="mt-2 mb-0">{{ owner.profile.department }}</p>{% endif %}
+    {% if owner.profile.bio %}<p class="text-muted mt-2">{{ owner.profile.bio }}</p>{% endif %}
+    {% if is_own %}<p class="small mb-1">{{ owner.email }}</p><p class="small text-muted">Member since {{ owner.date_joined|date:"F Y" }}</p><a href="{% url 'accounts:profile_edit' %}" class="btn btn-grad">Edit profile</a>
+    {% else %}<p class="small text-muted">Member since {{ owner.date_joined|date:"F Y" }}</p>{% endif %}
+  </div></div>
+  <div class="col-lg-8">
+    <h2 class="h5 mb-3">{% if is_own %}My latest listings{% else %}Listings by {{ owner.first_name|default:owner.username }}{% endif %}</h2>
+    {% if listings %}<div class="row g-4">{% for book in listings %}<div class="col-sm-6">{% include "partials/_book_card.html" %}</div>{% endfor %}</div>
+    {% else %}<div class="empty-state"><i class="bi bi-journal"></i><p class="mt-2 mb-0 text-muted">No books listed yet.</p></div>{% endif %}
+  </div>
+</div></div></section>
+{% endblock %}

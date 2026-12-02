@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My requests{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container"><h1>My requests</h1><p>Requests you've sent to other members.</p></div></header>
+<section class="section pt-4"><div class="container">
+  <ul class="nav nav-pills mb-4 gap-2"><li class="nav-item"><a class="btn btn-grad btn-sm" href="{% url 'borrowing:mine' %}">Sent by me</a></li><li class="nav-item"><a class="btn btn-soft btn-sm" href="{% url 'borrowing:incoming' %}">Received</a></li></ul>
+  {% if requests %}<div class="panel p-3 p-md-4">{% for r in requests %}
+    <div class="list-row align-items-start">
+      <div class="flex-grow-1">
+        <div class="fw-semibold">{% if r.book %}<a href="{{ r.book.get_absolute_url }}" class="text-reset">{{ r.book_title }}</a>{% else %}{{ r.book_title }} <span class="small text-muted">(listing removed)</span>{% endif %}</div>
+        <div class="small text-muted mb-2">{{ r.get_request_type_display }} request to {% if r.owner %}{{ r.owner.get_full_name|default:r.owner.username }}{% else %}a former member{% endif %} · {{ r.created_at|date:"d M Y, H:i" }}</div>
+        <div class="msg-box small">{{ r.message }}</div>
+      </div>
+      <div class="text-end"><span class="status-badge {{ r.status_class }}">{{ r.get_status_display }}</span>
+        {% if r.is_pending %}<form method="post" action="{% url 'borrowing:cancel' r.pk %}" class="mt-2">{% csrf_token %}<button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button></form>{% endif %}
+      </div>
+    </div>{% endfor %}</div>
+  {% else %}<div class="empty-state"><i class="bi bi-send"></i><h2 class="h5 mt-3">No requests yet</h2><p class="text-muted">Find a book you need and send the owner a request.</p><a href="{% url 'books:catalog' %}" class="btn btn-grad">Browse books</a></div>{% endif %}
+</div></section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container"><h1>About the Book Exchange Hub</h1><p>A shared shelf for a postgraduate housing community.</p></div></header>
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-7">
+        <h2 class="h3">Why we built it</h2>
+        <p>Postgraduate students buy the same expensive textbooks, use them for a semester, and then let them gather dust. At the same time, someone down the corridor is looking for exactly that book. The Book Exchange Hub brings both sides together.</p>
+        <h2 class="h3 mt-4">What you can share</h2>
+        <ul><li>Textbooks and reference manuals</li><li>Exam guides and revision notes</li><li>Research methodology and other study resources</li></ul>
+        <h2 class="h3 mt-4">How lending works</h2>
+        <p>Anyone can browse the catalog. Signed-in members can send a borrow, swap or inquiry request. The owner reviews it, approves or rejects it, and updates the book's status to <strong>Reserved</strong> or <strong>Borrowed</strong> when it changes hands. A request on its own never marks a book as borrowed.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel">
+          <h2 class="h5">Availability at a glance</h2>
+          <p class="mb-2"><span class="status-badge available">Available</span> Ready to be requested.</p>
+          <p class="mb-2"><span class="status-badge reserved">Reserved</span> Promised to someone.</p>
+          <p class="mb-4"><span class="status-badge borrowed">Borrowed</span> Currently out on loan.</p>
+          <a href="{% url 'books:catalog' %}" class="btn btn-grad w-100">Browse the catalog</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

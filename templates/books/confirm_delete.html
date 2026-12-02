@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Delete listing{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:8rem"><div class="container" style="max-width:560px"><div class="panel text-center">
+  <span class="cat-icon mx-auto mb-3" style="background:#fdecee;color:#d64550"><i class="bi bi-trash"></i></span>
+  <h1 class="h3">Delete this listing?</h1>
+  <p class="text-muted">You're about to delete <strong>{{ book.title }}</strong>. This cannot be undone.{% if request_count %} The {{ request_count }} request{{ request_count|pluralize }} for it will stay in the request history.{% endif %}</p>
+  <form method="post" class="d-flex justify-content-center gap-2">{% csrf_token %}<button type="submit" class="btn btn-danger">Yes, delete it</button><a href="{{ book.get_absolute_url }}" class="btn btn-soft">Keep it</a></form>
+</div></div></section>
+{% endblock %}

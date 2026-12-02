@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Request a book{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container"><h1>Request “{{ book.title|truncatechars:50 }}”</h1><p>Send the owner a borrowing request or a question.</p></div></header>
+<section class="section pt-4"><div class="container"><div class="row g-4">
+  <div class="col-lg-4"><div class="panel text-center">{% include "partials/_cover.html" %}<h2 class="h6 mt-3 mb-1">{{ book.title }}</h2><div class="small text-muted mb-2">{{ book.author }}</div>{% include "partials/_status_badge.html" %}<div class="small text-muted mt-3">Owner: {{ book.owner.get_full_name|default:book.owner.username }}</div></div></div>
+  <div class="col-lg-8"><div class="panel">
+    <form method="post" class="needs-validation" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% include "partials/_field.html" with field=form.request_type %}
+      {% include "partials/_field.html" with field=form.message %}
+      <p class="small text-muted"><i class="bi bi-info-circle me-1"></i>Sending a request does not reserve the book. The owner decides.</p>
+      <div class="d-flex gap-2"><button type="submit" class="btn btn-grad">Send request</button><a href="{{ book.get_absolute_url }}" class="btn btn-soft">Cancel</a></div>
+    </form>
+  </div></div>
+</div></div></section>
+{% endblock %}

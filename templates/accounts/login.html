@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="text-center mb-4"><span class="brand-mark mx-auto mb-2" style="width:52px;height:52px"><i class="bi bi-box-arrow-in-right fs-4"></i></span><h1 class="h3 mb-1">Welcome back</h1><p class="text-muted mb-0">Log in with your username or email.</p></div>
+    <form method="post" class="needs-validation" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% include "partials/_field.html" with field=form.username %}
+      {% include "partials/_field.html" with field=form.password %}
+      <button type="submit" class="btn btn-grad w-100 mt-2">Log in</button>
+    </form>
+    <p class="text-center mt-3 mb-0 text-muted">New here? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

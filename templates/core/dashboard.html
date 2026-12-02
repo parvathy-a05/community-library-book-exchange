@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="d-flex align-items-center gap-3">{% include "partials/_avatar.html" with u=user cls="avatar-md" %}<div><h1 class="mb-0">Hello, {{ user.first_name|default:user.username }}</h1><p>Here's what's happening with your books.</p></div></div>
+  <a href="{% url 'books:add' %}" class="btn btn-light"><i class="bi bi-plus-lg me-1"></i>List a book</a>
+</div></header>
+<section class="section pt-4">
+  <div class="container">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg"><div class="tile"><span class="ico ico-blue"><i class="bi bi-journals"></i></span><div><div class="num" data-count="{{ book_stats.total }}">{{ book_stats.total }}</div><div class="lbl">Books listed</div></div></div></div>
+      <div class="col-6 col-lg"><div class="tile"><span class="ico ico-green"><i class="bi bi-check-circle"></i></span><div><div class="num" data-count="{{ book_stats.available }}">{{ book_stats.available }}</div><div class="lbl">Available</div></div></div></div>
+      <div class="col-6 col-lg"><div class="tile"><span class="ico ico-orange"><i class="bi bi-bookmark"></i></span><div><div class="num" data-count="{{ book_stats.reserved }}">{{ book_stats.reserved }}</div><div class="lbl">Reserved</div></div></div></div>
+      <div class="col-6 col-lg"><div class="tile"><span class="ico ico-red"><i class="bi bi-box-arrow-up-right"></i></span><div><div class="num" data-count="{{ book_stats.borrowed }}">{{ book_stats.borrowed }}</div><div class="lbl">Borrowed</div></div></div></div>
+      <div class="col-12 col-lg"><div class="tile"><span class="ico ico-violet"><i class="bi bi-inbox"></i></span><div><div class="num" data-count="{{ incoming_pending }}">{{ incoming_pending }}</div><div class="lbl">Incoming inquiries</div></div></div></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="panel mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">My book listings</h2><a href="{% url 'books:mine' %}">View all</a></div>
+          {% for book in recent_books %}
+          <div class="list-row">
+            <div class="mini-cover" style="--h: {{ book.cover_hue }}">{% if book.cover_image %}<img src="{{ book.cover_image.url }}" alt="">{% endif %}</div>
+            <div class="flex-grow-1"><a href="{{ book.get_absolute_url }}" class="fw-semibold text-reset">{{ book.title }}</a><div class="small text-muted">{{ book.author }}</div></div>
+            {% include "partials/_status_badge.html" %}
+            <a href="{% url 'books:edit' book.pk %}" class="btn btn-soft btn-sm" aria-label="Edit {{ book.title }}"><i class="bi bi-pencil"></i></a>
+          </div>
+          {% empty %}
+          <p class="text-muted my-3">You haven't listed any books yet. <a href="{% url 'books:add' %}">List your first book</a>.</p>
+          {% endfor %}
+        </div>
+
+        <div class="panel mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">Incoming requests</h2><a href="{% url 'borrowing:incoming' %}">Review all ({{ incoming_total }})</a></div>
+          {% for r in recent_incoming %}
+          <div class="list-row"><div class="flex-grow-1"><strong>{{ r.requester.get_full_name|default:r.requester.username }}</strong> wants to {{ r.get_request_type_display|lower }} <em>{{ r.book_title }}</em><div class="small text-muted">{{ r.created_at|timesince }} ago</div></div><a href="{% url 'borrowing:incoming' %}" class="btn btn-grad btn-sm">Review</a></div>
+          {% empty %}<p class="text-muted my-3">No pending requests right now.</p>{% endfor %}
+        </div>
+
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0">My submitted requests</h2><a href="{% url 'borrowing:mine' %}">View all ({{ sent_total }})</a></div>
+          {% for r in recent_sent %}
+          <div class="list-row"><div class="flex-grow-1"><strong>{{ r.book_title }}</strong><div class="small text-muted">{{ r.get_request_type_display }} · {{ r.created_at|date:"d M Y" }}</div></div><span class="status-badge {{ r.status_class }}">{{ r.get_status_display }}</span></div>
+          {% empty %}<p class="text-muted my-3">You haven't sent any requests. <a href="{% url 'books:catalog' %}">Find a book</a>.</p>{% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel mb-4 text-center">
+          {% include "partials/_avatar.html" with u=user cls="avatar-lg" %}
+          <h2 class="h5 mt-3 mb-0">{{ user.get_full_name|default:user.username }}</h2>
+          <div class="text-muted small">@{{ user.username }}</div>
+          <div class="small mt-2">{{ user.email }}</div>
+          {% if user.profile.department %}<div class="small text-muted">{{ user.profile.department }}</div>{% endif %}
+          <a href="{% url 'accounts:profile_edit' %}" class="btn btn-soft btn-sm mt-3">Edit profile</a>
+        </div>
+        <div class="panel">
+          <h2 class="h5">Recent activity</h2>
+          {% for item in activity %}
+          <div class="list-row"><span class="activity-dot"><i class="bi {{ item.icon }}"></i></span><div class="small">{% if item.url %}<a href="{{ item.url }}" class="text-reset">{{ item.text }}</a>{% else %}{{ item.text }}{% endif %}<div class="text-muted">{{ item.when|timesince }} ago</div></div></div>
+          {% empty %}<p class="text-muted my-3">Your activity will show up here.</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

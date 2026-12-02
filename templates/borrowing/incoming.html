@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Received requests{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container"><h1>Requests for my books</h1><p>Review who wants to borrow, swap or ask about your listings.</p></div></header>
+<section class="section pt-4"><div class="container">
+  <ul class="nav nav-pills mb-4 gap-2"><li class="nav-item"><a class="btn btn-soft btn-sm" href="{% url 'borrowing:mine' %}">Sent by me</a></li><li class="nav-item"><a class="btn btn-grad btn-sm" href="{% url 'borrowing:incoming' %}">Received</a></li></ul>
+  <h2 class="h5 mb-3">Pending ({{ pending.count }})</h2>
+  {% if pending %}<div class="panel p-3 p-md-4 mb-5">{% for r in pending %}
+    <div class="list-row align-items-start">
+      {% include "partials/_avatar.html" with u=r.requester cls="avatar-md" %}
+      <div class="flex-grow-1">
+        <div><a href="{% url 'accounts:member' r.requester.username %}" class="fw-semibold text-reset">{{ r.requester.get_full_name|default:r.requester.username }}</a> sent a <strong>{{ r.get_request_type_display|lower }}</strong> request for <em>{{ r.book_title }}</em></div>
+        <div class="small text-muted mb-2">{{ r.created_at|date:"d M Y, H:i" }}</div>
+        <div class="msg-box small">{{ r.message }}</div>
+      </div>
+      <form method="post" action="{% url 'borrowing:respond' r.pk %}" class="d-flex gap-2">{% csrf_token %}
+        <button class="btn btn-grad btn-sm" name="action" value="approve" type="submit"><i class="bi bi-check-lg"></i> Approve</button>
+        <button class="btn btn-outline-danger btn-sm" name="action" value="reject" type="submit"><i class="bi bi-x-lg"></i> Reject</button>
+      </form>
+    </div>{% endfor %}
+    <p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>Approving a request doesn't change the book's status. Update it on the listing once the book changes hands.</p>
+  </div>
+  {% else %}<div class="empty-state mb-5"><i class="bi bi-inbox"></i><p class="mt-2 mb-0 text-muted">No pending requests.</p></div>{% endif %}
+
+  <h2 class="h5 mb-3">Reviewed</h2>
+  {% if reviewed %}<div class="panel p-3 p-md-4">{% for r in reviewed %}
+    <div class="list-row"><div class="flex-grow-1"><strong>{{ r.requester.get_full_name|default:r.requester.username }}</strong> · {{ r.get_request_type_display }} · <em>{{ r.book_title }}</em><div class="small text-muted">{{ r.created_at|date:"d M Y" }}</div></div><span class="status-badge {{ r.status_class }}">{{ r.get_status_display }}</span></div>{% endfor %}</div>
+  {% else %}<p class="text-muted">Nothing reviewed yet.</p>{% endif %}
+</div></section>
+{% endblock %}

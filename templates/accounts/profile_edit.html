@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container"><h1>Edit profile</h1><p>Update your details or replace your avatar.</p></div></header>
+<section class="section pt-4"><div class="container" style="max-width:760px"><div class="panel">
+  <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+    {% csrf_token %}
+    <div class="d-flex align-items-center gap-3 mb-4">
+      {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" class="avatar-preview" alt="Current avatar">{% else %}<span class="avatar-preview avatar-fallback fs-3">{{ user.profile.initials }}</span>{% endif %}
+      <img id="{{ profile_form.avatar.id_for_label }}_preview" class="avatar-preview d-none" alt="New avatar preview">
+      <div class="flex-grow-1">{% include "partials/_field.html" with field=profile_form.avatar %}</div>
+    </div>
+    <div class="row"><div class="col-md-6">{% include "partials/_field.html" with field=user_form.full_name %}</div><div class="col-md-6">{% include "partials/_field.html" with field=user_form.email %}</div></div>
+    {% include "partials/_field.html" with field=profile_form.department %}
+    {% include "partials/_field.html" with field=profile_form.bio %}
+    <div class="d-flex gap-2"><button type="submit" class="btn btn-grad">Save changes</button><a href="{% url 'accounts:profile' %}" class="btn btn-soft">Cancel</a></div>
+  </form>
+</div></div></section>
+{% endblock %}

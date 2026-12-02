@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<section class="section text-center" style="padding-top:9rem">
+  <div class="container">
+    <div class="error-code">403</div>
+    <h1 class="h2 mt-3">You can't do that</h1>
+    <p class="text-muted mx-auto" style="max-width:30rem">This item belongs to another member. You can only change your own listings and requests.</p>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-grad me-2">Go to my dashboard</a>
+    <a href="{% url 'books:catalog' %}" class="btn btn-soft">Browse books</a>
+  </div>
+</section>
+{% endblock %}

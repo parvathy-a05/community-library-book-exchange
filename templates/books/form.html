@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "add" %}List a book{% else %}Edit listing{% endif %}{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container"><h1>{% if mode == "add" %}List a book{% else %}Edit “{{ book.title|truncatechars:50 }}”{% endif %}</h1><p>{% if mode == "add" %}Share a textbook, manual or study guide with the community.{% else %}Update the details or change its availability.{% endif %}</p></div></header>
+<section class="section pt-4"><div class="container" style="max-width:860px"><div class="panel">
+  <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row"><div class="col-md-7">{% include "partials/_field.html" with field=form.title %}</div><div class="col-md-5">{% include "partials/_field.html" with field=form.author %}</div></div>
+    <div class="row"><div class="col-md-6">{% include "partials/_field.html" with field=form.isbn %}</div><div class="col-md-3 col-6">{% include "partials/_field.html" with field=form.edition %}</div><div class="col-md-3 col-6">{% include "partials/_field.html" with field=form.copies %}</div></div>
+    <div class="row"><div class="col-md-6">{% include "partials/_field.html" with field=form.status %}</div><div class="col-md-6">{% include "partials/_field.html" with field=form.category %}</div></div>
+    {% include "partials/_field.html" with field=form.description %}
+    <div class="d-flex align-items-center gap-3 mb-3">
+      {% if book.cover_image %}<img src="{{ book.cover_image.url }}" class="avatar-preview" style="border-radius:10px" alt="Current cover">{% endif %}
+      <img id="{{ form.cover_image.id_for_label }}_preview" class="avatar-preview d-none" style="border-radius:10px" alt="New cover preview">
+      <div class="flex-grow-1">{% include "partials/_field.html" with field=form.cover_image %}</div>
+    </div>
+    <div class="d-flex gap-2"><button type="submit" class="btn btn-grad">{% if mode == "add" %}List this book{% else %}Save changes{% endif %}</button><a href="{% if mode == 'edit' %}{{ book.get_absolute_url }}{% else %}{% url 'books:mine' %}{% endif %}" class="btn btn-soft">Cancel</a></div>
+  </form>
+</div></div></section>
+{% endblock %}

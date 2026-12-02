@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My books{% endblock %}
+{% block content %}
+<header class="page-head"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3"><div><h1>My book listings</h1><p>{{ total }} book{{ total|pluralize }} listed</p></div><a href="{% url 'books:add' %}" class="btn btn-light"><i class="bi bi-plus-lg me-1"></i>List a book</a></div></header>
+<section class="section pt-4"><div class="container">
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-sm {% if not selected_status %}btn-grad{% else %}btn-soft{% endif %}" href="{% url 'books:mine' %}">All</a>
+    {% for value, label in status_choices %}<a class="btn btn-sm {% if value == selected_status %}btn-grad{% else %}btn-soft{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+  </div>
+  {% if books %}
+  <div class="panel p-3 p-md-4">{% for book in books %}
+    <div class="list-row">
+      <div class="mini-cover" style="--h: {{ book.cover_hue }}">{% if book.cover_image %}<img src="{{ book.cover_image.url }}" alt="">{% endif %}</div>
+      <div class="flex-grow-1"><a href="{{ book.get_absolute_url }}" class="fw-semibold text-reset">{{ book.title }}</a><div class="small text-muted">{{ book.author }} · ISBN {{ book.isbn }} · Ed. {{ book.edition }} · {{ book.copies }} cop{{ book.copies|pluralize:"y,ies" }}</div></div>
+      {% include "partials/_status_badge.html" %}
+      <a href="{% url 'books:edit' book.pk %}" class="btn btn-soft btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+      <a href="{% url 'books:delete' book.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></a>
+    </div>{% endfor %}
+  </div>
+  {% else %}<div class="empty-state"><i class="bi bi-journal-plus"></i><h2 class="h5 mt-3">{% if selected_status %}No books with this status{% else %}You haven't listed any books{% endif %}</h2><a href="{% url 'books:add' %}" class="btn btn-grad mt-2">List a book</a></div>{% endif %}
+</div></section>
+{% endblock %}
